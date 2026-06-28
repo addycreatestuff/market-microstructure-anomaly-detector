@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Large generated dashboards (regenerate via visualize.py instead of tracking)
+output/*.html
+
+# Keep the PNG preview used in README, but ignore other large generated images
+output/*_dashboard.png
+!output/real_dashboard.png
+
+# OS / editor cruft
+.DS_Store
+.vscode/
+.idea/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
