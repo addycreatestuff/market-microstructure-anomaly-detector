@@ -9,7 +9,6 @@ BASE_URL = "https://api.binance.com/api/v3"
 
 
 def get_order_book(symbol: str, limit: int = 20) -> dict:
-    """Fetch current order book snapshot (top N bids/asks)."""
     resp = requests.get(
         f"{BASE_URL}/depth",
         params={"symbol": symbol, "limit": limit},
@@ -20,7 +19,6 @@ def get_order_book(symbol: str, limit: int = 20) -> dict:
 
 
 def get_recent_trades(symbol: str, limit: int = 100) -> list:
-    """Fetch most recent trades."""
     resp = requests.get(
         f"{BASE_URL}/trades",
         params={"symbol": symbol, "limit": limit},
@@ -31,12 +29,7 @@ def get_recent_trades(symbol: str, limit: int = 100) -> list:
 
 
 def extract_book_features(book: dict, top_n: int = 5) -> dict:
-    """
-    Collapse a raw order book snapshot into a flat row of features.
-    We keep top_n levels on each side -- enough to compute imbalance
-    and depth without storing the entire book.
-    """
-    bids = book["bids"][:top_n]  # list of [price, qty] strings
+    bids = book["bids"][:top_n]  
     asks = book["asks"][:top_n]
 
     bid_prices = [float(p) for p, _ in bids]
@@ -59,7 +52,6 @@ def extract_book_features(book: dict, top_n: int = 5) -> dict:
 
 
 def append_row(filepath: str, row: dict):
-    """Append a single row to CSV, writing header if file doesn't exist yet."""
     file_exists = os.path.isfile(filepath)
     with open(filepath, "a", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=row.keys())
@@ -69,7 +61,6 @@ def append_row(filepath: str, row: dict):
 
 
 def append_trades(filepath: str, trades: list, symbol: str):
-    """Append recent trades to a separate CSV, deduping by trade id."""
     file_exists = os.path.isfile(filepath)
     seen_ids = set()
     if file_exists:

@@ -18,22 +18,14 @@ def fit_anomaly_detector(features_df: pd.DataFrame, contamination: float = 0.02)
     )
     model.fit(X)
 
-    # decision_function: higher = more normal, lower = more anomalous
-    # We flip sign so higher = more anomalous (more intuitive for our use)
     raw_scores = model.decision_function(X)
     anomaly_score = -raw_scores
-    predictions = model.predict(X)  # -1 = anomaly, 1 = normal
+    predictions = model.predict(X) 
 
     return model, scaler, anomaly_score, predictions
 
 
 def evaluate_against_known_anomalies(df: pd.DataFrame, predictions: np.ndarray):
-    """
-    Only works on synthetic data where df has 'is_injected_anomaly'.
-    Computes precision/recall of the unsupervised detector against
-    the known injected anomalies -- our sanity check that the model
-    is actually catching real patterns and not just noise.
-    """
     from sklearn.metrics import precision_score, recall_score, f1_score
 
     y_true = df["is_injected_anomaly"].values
@@ -53,22 +45,21 @@ def evaluate_against_known_anomalies(df: pd.DataFrame, predictions: np.ndarray):
 
 
 if __name__ == "__main__":
-    # ---- Step 1: Load synthetic data with ground truth ----
+
     raw = pd.read_csv("../data/BTCUSDT_orderbook_synthetic.csv", parse_dates=["timestamp"])
     features = build_feature_matrix(raw)
 
-    # ---- Step 2: Fit detector ----
+
     model, scaler, anomaly_score, predictions = fit_anomaly_detector(
         features, contamination=0.02
     )
     features["anomaly_score"] = anomaly_score
     features["is_anomaly_pred"] = (predictions == -1).astype(int)
 
-    # ---- Step 3: Validate against known injected anomalies ----
     print("=== Validation on synthetic data (known anomalies) ===")
     metrics = evaluate_against_known_anomalies(features, predictions)
 
-    # ---- Step 4: Show top flagged anomalies ----
+
     print("\n=== Top 10 highest anomaly scores ===")
     top_anomalies = features.nlargest(10, "anomaly_score")[
         ["timestamp", "mid_price", "ofi", "depth_imbalance",
@@ -76,7 +67,7 @@ if __name__ == "__main__":
     ]
     print(top_anomalies.to_string(index=False))
 
-    # ---- Step 5: Save results ----
+
     out_path = "../output/synthetic_anomaly_results.csv"
     features.to_csv(out_path, index=False)
     print(f"\nSaved -> {out_path}")
